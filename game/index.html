@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Clockmaker's Last Room — Escape Room</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b0e17;color:#f3e9d2;font-family:Georgia,'Times New Roman',serif;overflow:hidden}
+#wrap{height:100vh;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 18px;background:linear-gradient(#1a2033,#111627);border-bottom:2px solid #8a6a35}
+h1{margin:0;font-size:22px;letter-spacing:1px;color:#ffd98a}h1 small{display:block;font-size:12px;color:#b9c2d8;letter-spacing:2px}
+button{font-family:inherit;cursor:pointer}
+.hbtn{background:#26304d;color:#ffe9b8;border:1px solid #8a6a35;border-radius:8px;padding:8px 14px;font-size:15px}
+.hbtn:hover{background:#35436a}
+#stage{flex:1;position:relative;min-height:0}
+svg{width:100%;height:100%;display:block}
+.hot{cursor:pointer}.hot:hover{filter:brightness(1.25) drop-shadow(0 0 6px #ffd98a)}
+.hot:focus{outline:none;filter:drop-shadow(0 0 8px #fff)}
+#msg{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:760px;width:92%;background:rgba(10,12,22,.92);border:1px solid #c9a24d;border-radius:12px;padding:12px 18px;font-size:17px;line-height:1.45;text-align:center;box-shadow:0 8px 30px #000}
+#msg b{color:#ffd98a}
+#invbar{display:flex;align-items:center;gap:12px;padding:10px 18px;background:#111627;border-top:2px solid #8a6a35;min-height:76px}
+#invbar .lab{letter-spacing:2px;color:#b9c2d8;font-size:13px}
+#inv{display:flex;gap:10px;flex:1}
+.slot{width:58px;height:58px;border:2px dashed #4a5878;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;color:#dfe6f5;background:#182036}
+.slot.full{border-style:solid;border-color:#c9a24d;background:#2a2417;cursor:pointer}
+.slot .ic{font-size:26px;line-height:1}
+.slot.sel{box-shadow:0 0 0 3px #ffd98a}
+#locks{font-size:14px;color:#b9c2d8}#locks b{color:#ffd98a}
+.modal{position:absolute;inset:0;background:rgba(4,6,12,.72);display:none;align-items:center;justify-content:center;z-index:5}
+.modal.on{display:flex}
+.card{background:linear-gradient(160deg,#232c47,#141a2c);border:2px solid #c9a24d;border-radius:16px;padding:24px 28px;width:min(430px,92vw);text-align:center;box-shadow:0 20px 60px #000}
+.card h2{margin:0 0 6px;color:#ffd98a}.card p{color:#cfd8ec;line-height:1.5}
+#padDisp{font-size:38px;letter-spacing:14px;background:#0a2a1a;color:#7dffb0;border:2px inset #355;border-radius:8px;padding:8px 0 8px 14px;font-family:ui-monospace,monospace;margin:14px 0}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:10px;justify-content:center}
+.pad button{height:56px;font-size:24px;border-radius:10px;background:#2c3757;color:#ffe9b8;border:1px solid #8a6a35}
+.pad button:hover{background:#3d4c78}
+.dials{display:flex;gap:18px;justify-content:center;margin:16px 0}
+.dial{display:flex;flex-direction:column;align-items:center;gap:6px}
+.dial .num{width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f7d98b,#b8862f 70%);color:#2a1c05;font-size:36px;font-weight:bold;display:flex;align-items:center;justify-content:center;border:3px solid #6e521f;box-shadow:inset 0 0 0 6px #0003}
+.dial button{width:44px;height:32px;font-size:18px;border-radius:8px;background:#2c3757;color:#ffe9b8;border:1px solid #8a6a35}
+.big{background:#c9a24d;color:#241a05;border:none;border-radius:10px;padding:12px 26px;font-size:17px;font-weight:bold;margin:6px}
+.ghost{background:transparent;color:#cfd8ec;border:1px solid #5a6a8f;border-radius:10px;padding:11px 20px;font-size:15px;margin:6px}
+#win .card{border-color:#7dffb0}
+.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.tick{transition:transform 1s linear;transform-origin:800px 218px}
+</style></head><body>
+<div id="wrap">
+<header><h1>🕰️ The Clockmaker's Last Room<small>A ONE-ROOM ESCAPE · THREE LOCKS</small></h1>
+<div><span id="timer" style="margin-right:14px;color:#b9c2d8">⏱ 00:00</span>
+<button class="hbtn" id="hintBtn">💡 Hint</button> <button class="hbtn" id="soundBtn">🔊 Sound</button> <button class="hbtn" id="resetBtn">↺ Restart</button></div></header>
+<div id="stage">
+<svg viewBox="0 0 1200 700" role="img" aria-label="A clockmaker's room at night">
+<defs>
+<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3552"/><stop offset="1" stop-color="#1a2138"/></linearGradient>
+<linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a3d22"/><stop offset="1" stop-color="#38240f"/></linearGradient>
+<radialGradient id="lampGlow"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".55"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+<linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a5228"/><stop offset="1" stop-color="#4c3013"/></linearGradient>
+</defs>
+<rect width="1200" height="520" fill="url(#wall)"/>
+<rect y="520" width="1200" height="180" fill="url(#floor)"/>
+<g stroke="#00000033"><path d="M0 560H1200M0 610H1200M0 665H1200"/></g>
+<rect x="0" y="505" width="1200" height="16" fill="#10162a"/>
+<!-- wallpaper pattern -->
+<g fill="#ffffff10"><circle cx="90" cy="90" r="5"/><circle cx="300" cy="60" r="5"/><circle cx="560" cy="90" r="5"/><circle cx="980" cy="70" r="5"/><circle cx="1130" cy="150" r="5"/><circle cx="430" cy="150" r="5"/></g>
+<!-- window -->
+<g class="hot" id="h-window" tabindex="0"><rect x="70" y="70" width="210" height="300" rx="90" fill="#0a1530" stroke="#8a6a35" stroke-width="10"/>
+<circle cx="225" cy="135" r="30" fill="#f4ead0"/><circle cx="212" cy="126" r="26" fill="#0a1530"/>
+<g fill="#fff"><circle cx="120" cy="120" r="3"/><circle cx="160" cy="200" r="2.5"/><circle cx="110" cy="270" r="3"/><circle cx="235" cy="250" r="2.5"/><circle cx="190" cy="320" r="3"/></g>
+<path d="M70 220H280M175 70V370" stroke="#8a6a35" stroke-width="7"/>
+<path d="M55 60q30 160 5 330h45q-20-170-5-330zM295 60q-30 160-5 330h-45q20-170 5-330z" fill="#5e2233"/>
+<text x="175" y="405" text-anchor="middle" fill="#cfd8ec" font-size="15">barred window</text></g>
+<!-- painting: clue in plain sight -->
+<g class="hot" id="h-painting" tabindex="0"><rect x="330" y="80" width="200" height="150" fill="#12233f" stroke="#c9a24d" stroke-width="9"/>
+<path d="M340 215 L410 130 L455 180 L490 140 L525 215Z" fill="#274b6d"/>
+<circle cx="492" cy="112" r="17" fill="#f4ead0"/>
+<g fill="#ffe9a8"><circle cx="365" cy="105" r="4"/><circle cx="405" cy="95" r="4"/><circle cx="445" cy="108" r="4"/></g>
+<text x="430" y="258" text-anchor="middle" fill="#ffd98a" font-size="16" font-style="italic">“Three stars watch the moon.”</text></g>
+<!-- bookshelf -->
+<g class="hot" id="h-books" tabindex="0"><rect x="330" y="300" width="210" height="230" fill="url(#wood)" stroke="#2c1a08" stroke-width="5"/>
+<rect x="345" y="315" width="180" height="90" fill="#20150a"/><rect x="345" y="420" width="180" height="90" fill="#20150a"/>
+<g id="bookrow"></g>
+<text x="435" y="555" text-anchor="middle" fill="#cfd8ec" font-size="15">bookshelf</text></g>
+<!-- grandfather clock : stopped 7:25 -->
+<g class="hot" id="h-clock" tabindex="0"><rect x="735" y="60" width="130" height="470" rx="14" fill="url(#wood)" stroke="#2c1a08" stroke-width="6"/>
+<circle cx="800" cy="160" r="58" fill="#f6ecd4" stroke="#c9a24d" stroke-width="7"/>
+<g id="ticks"></g>
+<line x1="800" y1="160" x2="800" y2="118" stroke="#222" stroke-width="7" stroke-linecap="round" transform="rotate(217 800 160)"/>
+<line x1="800" y1="160" x2="800" y2="108" stroke="#222" stroke-width="5" stroke-linecap="round" transform="rotate(150 800 160)"/>
+<circle cx="800" cy="160" r="7" fill="#8a6a35"/>
+<rect x="765" y="240" width="70" height="240" rx="30" fill="#140d06" stroke="#c9a24d" stroke-width="3"/>
+<g class="tick" id="pendulum"><line x1="800" y1="250" x2="800" y2="410" stroke="#c9a24d" stroke-width="5"/><circle cx="800" cy="428" r="24" fill="#e8c56a" stroke="#8a6a35" stroke-width="4"/></g>
+<text x="815" y="575" text-anchor="middle" fill="#cfd8ec" font-size="15">grandfather clock</text></g>
+<!-- vent -->
+<g class="hot" id="h-vent" tabindex="0"><rect x="585" y="105" width="105" height="80" rx="8" fill="#39445f" stroke="#141a2c" stroke-width="5"/>
+<g stroke="#141a2c" stroke-width="6"><path d="M595 125H680M595 145H680M595 165H680"/></g>
+<g fill="#c9d4ea"><circle cx="597" cy="117" r="4"/><circle cx="678" cy="117" r="4"/><circle cx="597" cy="173" r="4"/><circle cx="678" cy="173" r="4"/></g>
+<text x="637" y="208" text-anchor="middle" fill="#cfd8ec" font-size="15">vent</text></g>
+<!-- desk with keypad drawer -->
+<g><rect x="565" y="430" width="300" height="22" fill="#8a5f30"/><rect x="580" y="452" width="270" height="78" fill="url(#wood)" stroke="#2c1a08" stroke-width="4"/>
+<rect x="585" y="530" width="18" height="60" fill="#4c3013"/><rect x="827" y="530" width="18" height="60" fill="#4c3013"/></g>
+<g class="hot" id="h-drawer" tabindex="0"><rect x="655" y="462" width="150" height="58" rx="8" fill="#5e3d1c" stroke="#c9a24d" stroke-width="3"/>
+<rect x="712" y="476" width="36" height="26" rx="4" fill="#0a2a1a"/><text x="730" y="495" text-anchor="middle" fill="#7dffb0" font-size="15" font-family="monospace" id="drawerLed">🔒</text>
+<text x="705" y="540" text-anchor="middle" fill="#cfd8ec" font-size="15">keypad drawer</text></g>
+<!-- lamp -->
+<circle cx="625" cy="360" r="150" fill="url(#lampGlow)"/>
+<g class="hot" id="h-lamp" tabindex="0"><path d="M595 430 L615 360 H640 L660 430Z" fill="#e8c56a"/><rect x="622" y="425" width="10" height="10" fill="#333"/><path d="M600 432h55" stroke="#333" stroke-width="7"/></g>
+<!-- papers / note -->
+<g class="hot" id="h-note" tabindex="0"><rect x="770" y="398" width="72" height="34" fill="#f6ecd4" transform="rotate(-6 806 415)"/><path d="M778 408h55M778 418h42" stroke="#8a7a55" stroke-width="3"/></g>
+<!-- safe with dials -->
+<g class="hot" id="h-safe" tabindex="0"><rect x="905" y="400" width="150" height="150" rx="12" fill="#2e3a52" stroke="#141a2c" stroke-width="6"/>
+<rect x="922" y="417" width="116" height="116" rx="9" fill="none" stroke="#8fa3c8" stroke-width="3"/>
+<circle cx="980" cy="462" r="27" fill="#c9d4ea" stroke="#5a6a8f" stroke-width="5"/><circle cx="980" cy="462" r="7" fill="#39445f"/>
+<path d="M980 435v12M953 462h12M1007 462h-12" stroke="#39445f" stroke-width="5"/>
+<text x="980" y="522" text-anchor="middle" fill="#ffd98a" font-size="16" id="safeLed">🔒 DIAL SAFE</text>
+<text x="980" y="580" text-anchor="middle" fill="#cfd8ec" font-size="15">wall safe</text></g>
+<!-- door -->
+<g class="hot" id="h-door" tabindex="0"><rect x="1075" y="120" width="115" height="410" fill="#4c3013" stroke="#2c1a08" stroke-width="7"/>
+<rect x="1092" y="145" width="82" height="150" fill="none" stroke="#8a5f30" stroke-width="5"/>
+<rect x="1092" y="325" width="82" height="170" fill="none" stroke="#8a5f30" stroke-width="5"/>
+<circle cx="1102" cy="345" r="11" fill="#e8c56a" stroke="#8a6a35" stroke-width="3"/>
+<rect x="1094" y="368" width="16" height="24" rx="4" fill="#222"/><circle cx="1102" cy="376" r="4" fill="#ffd98a"/>
+<text x="1132" y="555" text-anchor="middle" fill="#ffd98a" font-size="16">🚪 EXIT</text></g>
+<!-- rug + plant -->
+<g class="hot" id="h-rug" tabindex="0"><ellipse cx="520" cy="625" rx="300" ry="48" fill="#5e2233" stroke="#c9a24d" stroke-width="4"/><ellipse cx="520" cy="625" rx="215" ry="31" fill="none" stroke="#c9a24d" stroke-width="3"/></g>
+<g class="hot" id="h-plant" tabindex="0"><path d="M120 590h70l-10 55h-50z" fill="#8a4a2a"/><g stroke="#3f7d44" stroke-width="8" fill="none"><path d="M155 590q-35-55-55-60M155 590q0-70 12-88M155 590q38-50 58-52"/></g></g>
+</svg>
+<div id="msg">You wake in the clockmaker's room. The door is locked, the great clock has <b>stopped</b>, and something in this room is hiding in plain sight. Click around to investigate.</div>
+
+<div class="modal" id="padModal"><div class="card" id="padCard"><h2>🔢 Keypad Drawer</h2>
+<p>A three-digit code. The clockmaker trusted <b>time itself</b> to remember it.</p>
+<div id="padDisp">___</div><div class="pad" id="pad"></div>
+<button class="ghost" data-close>Step back</button></div></div>
+
+<div class="modal" id="dialModal"><div class="card" id="dialCard"><h2>🎛️ Dial Safe</h2>
+<p>Three brass dials. “Count what <b>watches</b>, what <b>burns red</b>, and what the <b>moon</b> keeps.”</p>
+<div class="dials" id="dials"></div>
+<button class="big" id="dialTry">Turn the handle</button><button class="ghost" data-close>Step back</button></div></div>
+
+<div class="modal" id="win"><div class="card"><h2>🎉 You Escaped!</h2>
+<p id="winText"></p><p>The clock ticks again behind you — 7:26, and morning is coming.</p>
+<button class="big" onclick="location.reload()">Play again</button></div></div>
+</div>
+<div id="invbar"><span class="lab">🎒 INVENTORY</span><div id="inv"></div>
+<div id="locks">Locks opened <b id="lockCount">0 / 3</b><br><span id="selText">Select an item, then click where to use it.</span></div></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const S={inv:[],sel:null,drawer:false,vent:false,safe:false,gearIn:false,escaped:false,hints:0,sound:true,t0:Date.now()};
+const ITEMS={screwdriver:['🪛','Screwdriver'],gear:['⚙️','Brass gear'],key:['🗝️','Exit key'],note:['📜','Torn note']};
+let AC;function beep(f=660,d=.12,type='sine',g=.06){if(!S.sound)return;try{AC=AC||new(window.AudioContext||webkitAudioContext)();const o=AC.createOscillator(),v=AC.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(g,AC.currentTime);v.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(v).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+const snd={click:()=>beep(520,.06,'triangle'),good:()=>{[660,880,1174].forEach((f,i)=>setTimeout(()=>beep(f,.16),i*110))},bad:()=>beep(150,.25,'sawtooth',.05),unlock:()=>{[392,587,784].forEach((f,i)=>setTimeout(()=>beep(f,.2,'triangle',.08),i*130))}};
+function msg(h){$('msg').innerHTML=h}
+function locks(){$('lockCount').textContent=[S.drawer,S.safe,S.escaped].filter(Boolean).length+' / 3'}
+function renderInv(){const box=$('inv');box.innerHTML='';for(let i=0;i<6;i++){const it=S.inv[i],d=document.createElement('div');d.className='slot'+(it?' full':'')+(S.sel===it?' sel':'');d.innerHTML=it?`<span class="ic">${ITEMS[it][0]}</span>${ITEMS[it][1]}`:'·';if(it)d.onclick=()=>{S.sel=S.sel===it?null:it;snd.click();$('selText').textContent=S.sel?('Using: '+ITEMS[it][1]+' — click a target.'):'';renderInv()};box.appendChild(d)}locks()}
+function give(it){if(!S.inv.includes(it)){S.inv.push(it);renderInv()}}
+function take(it){S.inv=S.inv.filter(x=>x!==it);if(S.sel===it)S.sel=null;renderInv()}
+/* books: 4 red spines on top shelf = clue digit */
+(function(){const cols=['#7a2e2e','#274b6d','#7a2e2e','#3f6d4e','#7a2e2e','#5e4a8a','#7a2e2e','#8a6a35','#274b6d','#3f6d4e','#5e4a8a','#8a6a35'];let h='';cols.forEach((c,i)=>{h+=`<rect x="${352+i*14.5}" y="${322+(i%3)*4}" width="12" height="${78-(i%3)*4}" fill="${c}"/>`});
+const cols2=['#274b6d','#3f6d4e','#5e4a8a','#8a6a35','#274b6d','#3f6d4e','#8a6a35','#5e4a8a','#274b6d','#3f6d4e','#8a6a35','#274b6d'];
+cols2.forEach((c,i)=>{h+=`<rect x="${352+i*14.5}" y="${427+(i%2)*5}" width="12" height="${78-(i%2)*5}" fill="${c}"/>`});$('bookrow').innerHTML=h;
+let t='';for(let i=0;i<12;i++){const a=i*Math.PI/6;t+=`<line x1="${800+Math.sin(a)*46}" y1="${160-Math.cos(a)*46}" x2="${800+Math.sin(a)*53}" y2="${160-Math.cos(a)*53}" stroke="#333" stroke-width="3"/>`}$('ticks').innerHTML=t})();
+/* pendulum swings only after gear fitted */
+setInterval(()=>{if(S.gearIn)$('pendulum').style.transform=`rotate(${Math.sin(Date.now()/600)*7}deg)`},50);
+setInterval(()=>{const s=Math.floor((Date.now()-S.t0)/1000);$('timer').textContent='⏱ '+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},500);
+/* keypad */
+let code='';const pad=$('pad');[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].forEach(k=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>{snd.click();
+if(k==='⌫')code=code.slice(0,-1);else if(k==='✓'){tryCode();return}else if(code.length<3)code+=k;
+$('padDisp').textContent=(code+'___').slice(0,3)};pad.appendChild(b)});
+function tryCode(){if(code==='725'){S.drawer=true;$('drawerLed').textContent='🔓';closeModals();give('screwdriver');snd.unlock();
+msg('✅ <b>Click!</b> 7:25 — the stopped clock was the code all along. Inside the drawer: a <b>🪛 screwdriver</b>. Added to your inventory.')}
+else{snd.bad();$('padCard').classList.remove('shake');void $('padCard').offsetWidth;$('padCard').classList.add('shake');msg('❌ The keypad buzzes. Wrong code — look for a <b>time</b> the room is trying to tell you.')}code='';$('padDisp').textContent='___';locks()}
+/* dials: stars=3, red books=4, moon in painting=1 -> 341 */
+const dialVals=[0,0,0];const dials=$('dials');
+for(let i=0;i<3;i++){const d=document.createElement('div');d.className='dial';
+d.innerHTML=`<button aria-label="up">▲</button><div class="num">0</div><button aria-label="down">▼</button>`;
+const num=d.querySelector('.num');const[up,down]=d.querySelectorAll('button');
+up.onclick=()=>{dialVals[i]=(dialVals[i]+1)%10;num.textContent=dialVals[i];snd.click()};
+down.onclick=()=>{dialVals[i]=(dialVals[i]+9)%10;num.textContent=dialVals[i];snd.click()};dials.appendChild(d)}
+$('dialTry').onclick=()=>{if(dialVals.join('')==='341'){if(!S.gearIn){snd.bad();msg('The dials are right — <b>3 · 4 · 1</b> — but the handle will not turn. Something <b>mechanical is missing</b> inside the safe door.');closeModals();return}
+S.safe=true;$('safeLed').textContent='🔓 OPEN';closeModals();give('key');snd.unlock();
+msg('✅ The safe swings open. Inside, on green velvet: the <b>🗝️ exit key</b>. Take it to the door!')}
+else{snd.bad();$('dialCard').classList.remove('shake');void $('dialCard').offsetWidth;$('dialCard').classList.add('shake');msg('❌ Clunk. Wrong combination. Count again: <b>stars, red spines, moons</b>.')}};
+function closeModals(){document.querySelectorAll('.modal').forEach(m=>m.classList.remove('on'))}
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{snd.click();closeModals()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeModals();
+if($('padModal').classList.contains('on')&&/^[0-9]$/.test(e.key)&&code.length<3){code+=e.key;$('padDisp').textContent=(code+'___').slice(0,3)}
+if($('padModal').classList.contains('on')&&e.key==='Enter')tryCode()});
+function on(id,fn){const el=$(id);el.addEventListener('click',fn);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn()}})}
+on('h-window',()=>{snd.click();msg('🌙 Barred. The moon is full and the street is empty. No escape this way — but notice: <b>one moon</b>, watching.')});
+on('h-painting',()=>{snd.click();msg('🖼️ A night landscape. The brass plaque reads: <i>“Three stars watch the moon.”</i> Three stars… one moon. A clue hiding in plain sight.')});
+on('h-books',()=>{snd.click();msg('📚 Clockmaking manuals, almanacs, poetry. On the top shelf, <b>four red spines</b> stand out among the blue and green.')});
+on('h-clock',()=>{snd.click();if(S.sel==='gear'){take('gear');S.gearIn=true;snd.good();msg('⚙️ The brass gear meshes perfectly. The pendulum swings, the clock <b>ticks again</b> — and somewhere, a heavy mechanism unlocks. Try the safe handle now.')}
+else if(S.gearIn)msg('🕰️ Tick… tock… The clock lives again. It reads <b>7:25</b> and counting.');
+else msg('🕰️ The great clock is <b>stopped at 7:25</b> — hour hand just past seven, minute hand on the five. Its pendulum hangs dead still. A gear is missing from the works.')});
+on('h-vent',()=>{snd.click();if(S.vent){msg('The vent hangs open, empty now.');return}
+if(S.sel==='screwdriver'){S.vent=true;give('gear');snd.unlock();msg('🪛 Four screws out. Behind the vent grille, wrapped in oiled cloth: a <b>⚙️ brass gear</b> — the clockmaker hid his own spare part.')}
+else msg('🔩 A vent grille, held by <b>four screws</b>. Something glints behind it. You need a tool.')});
+on('h-drawer',()=>{snd.click();if(S.drawer){msg('The drawer stands open and empty.');return}code='';$('padDisp').textContent='___';$('padModal').classList.add('on')});
+on('h-safe',()=>{snd.click();if(S.safe){msg('The safe is open and empty.');return}$('dialModal').classList.add('on')});
+on('h-door',()=>{snd.click();if(S.sel==='key'||S.inv.includes('key')){S.escaped=true;locks();snd.good();
+const s=Math.floor((Date.now()-S.t0)/1000);$('winText').innerHTML=`You escaped in <b>${Math.floor(s/60)}m ${s%60}s</b> using <b>${S.hints}</b> hint${S.hints===1?'':'s'}. All three locks defeated: keypad, dial safe, and the exit door.`;
+$('win').classList.add('on')}else{snd.bad();msg('🚪 Locked fast. A heavy brass keyhole — the key must be somewhere in this room.')}});
+on('h-note',()=>{snd.click();give('note');msg('📜 A torn note in shaky handwriting: <i>“When the bells sleep, count what watches, what burns red, and what the moon keeps. — E.”</i>')});
+on('h-lamp',()=>{snd.click();msg('💡 A warm lamp. In its light the room feels almost kind. Almost.')});
+on('h-rug',()=>{snd.click();msg('🧶 Under the rug: dust, floorboards, and a very old coin. No key. The clockmaker was subtler than that.')});
+on('h-plant',()=>{snd.click();msg('🪴 A fern, thriving despite everything. No key in the soil — you checked. Twice.')});
+const HINTS=['Start with the <b>stopped clock</b> — what time does it show? Then look at the <b>keypad drawer</b>.',
+'The drawer code is the clock’s time: <b>7:25 → 725</b>. Inside is a tool for the <b>vent</b>.',
+'Use the <b>screwdriver</b> on the vent to get a <b>brass gear</b>, then select the gear and click the <b>clock</b>.',
+'Safe dials: <b>3</b> stars in the painting, <b>4</b> red books, <b>1</b> moon → <b>341</b>. The handle only turns once the clock ticks again.',
+'Take the <b>exit key</b> from the safe and click the <b>door</b>. You’ve got this.'];
+$('hintBtn').onclick=()=>{snd.click();const i=!S.drawer?0:!S.vent?1:!S.gearIn?2:!S.safe?3:4;S.hints++;msg('💡 '+HINTS[i])};
+$('soundBtn').onclick=e=>{S.sound=!S.sound;e.target.textContent=S.sound?'🔊 Sound':'🔇 Muted';snd.click()};
+$('resetBtn').onclick=()=>location.reload();
+renderInv();
+/* screenshot / demo states: ?state=keypad|dial|win */
+const st=new URLSearchParams(location.search).get('state');
+if(st==='keypad'){$('padModal').classList.add('on');code='72';$('padDisp').textContent='72_'}
+if(st==='dial'){give('screwdriver');give('gear');give('note');S.drawer=true;S.vent=true;$('dialModal').classList.add('on');[3,4,1].forEach((v,i)=>{dialVals[i]=v;dials.children[i].querySelector('.num').textContent=v});locks()}
+if(st==='room'){give('screwdriver');give('note');S.drawer=true;$('drawerLed').textContent='🔓';locks();msg('✅ Drawer open — <b>🪛 screwdriver</b> in hand. Now, what in this room is held by <b>screws</b>?')}
+if(st==='win'){give('key');S.drawer=true;S.safe=true;S.escaped=true;locks();$('winText').innerHTML='You escaped in <b>4m 12s</b> using <b>1</b> hint. All three locks defeated: keypad, dial safe, and the exit door.';$('win').classList.add('on')}
+</script></body></html>
