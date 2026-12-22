@@ -1,3 +1,9 @@
+[![make.fun bounty](https://make.fun/badge/best-escape-room-game-20261221-1600.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600)
+[![rank](https://make.fun/badge/best-escape-room-game-20261221-1600/Ohhei/makefun-escape-room/rank.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600)
+[![reward](https://make.fun/badge/best-escape-room-game-20261221-1600/Ohhei/makefun-escape-room/reward.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600)
+
+Bounty: https://make.fun/bounty/best-escape-room-game-20261221-1600
+
 # The Clockmaker's Last Room
 
 A complete, original, one-room escape game for the make.fun bounty
